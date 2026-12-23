@@ -1,0 +1,32 @@
+server:
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:bookpath}?characterEncoding=UTF-8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${DB_USER:bookpath}
+    password: ${DB_PASSWORD:bookpath_local}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 500ms
+      timeout: 500ms
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    arg-name-based-constructor-auto-mapping: true
+logging:
+  level:
+    cn.bookpath.shop: INFO
+shop:
+  jwt-secret: ${JWT_SECRET:}
+  redis-enabled: ${REDIS_ENABLED:false}
+  cache-prefix: ${CACHE_PREFIX:bookpath}
+  upload-path: ${UPLOAD_DIR:./uploads}
+  order-expiry-minutes: ${ORDER_EXPIRY_MINUTES:15}
+  sweep-ms: ${ORDER_SWEEP_MS:30000}
