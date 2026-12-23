@@ -1,0 +1,39 @@
+书径图书商城运行验证记录
+
+前端 npm run lint、npm run format:check、npm run build 均成功。
+后端 Maven 产生可执行 jar，14 个 Service 单元测试全部通过。失败 0，错误 0，跳过 0。
+使用 Nginx、Spring Boot jar 和 MySQL 8 实例独立联调。通过 Chrome/Playwright 实际操作截图见 screenshots/。
+浏览器验证了分类货架、动态详情、规格切换、加购、结算、模拟付款、看板、编辑表单、运营员按钮差异、404 和 360 px 布局。
+接口回放验证了注册、登录、401/403、个人资料、多级分类与组合筛选、收货地址 CRUD 与默认回补、购物车、订单归属、付款/发货/收货、库存并发与重复取消、超时回补、上传与类型大小校验、产品编辑与逻辑删除。
+并发用例安排两个账户竞争一册库存，仅一笔订单成立，取消后正好回补一册。超时用例在测试实例将窗口配置为 1 分钟。
+Redis 不可用时，两次详情请求正常由 MySQL 返回，failures 0 → 2。
+使用 Redis 协议测试替身（fakeredis TCP）联调，hits 0 → 2，misses 0 → 3，failures 保持 2。预热后下架，详情返回 40400；恢复上架后重新写入并命中。独立 Redis 服务和容器部署仍待实机验证。
+Compose YAML 已解析，四项服务、健康检查、依赖、文件路径和持久卷通过静态核对。本机缺少 Docker 引擎，容器启动和截图待现场补验。
+
+Maven 测试摘要
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.866 s -- in cn.bookpath.shop.ServicesTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+接口回放摘要
+PASS Nginx deep link, API proxy, register/login, DTO, profile, 401/403 and role permissions
+PASS two-level categories, author + category + paging, multi-SKU details
+PASS address create, edit, set default, delete and automatic fallback
+PASS cart, transactional checkout, ownership, paid/ship/complete, real dashboard aggregates
+PASS two concurrent accounts compete for one copy; one wins, cancellation restores exactly one
+PASS image upload, content validation, size limit and retrievable PNG
+PASS scheduled cancellation and stock recovery after expiry
+PASS admin save with SKU preservation, uploaded cover, and logical deletion
+
+浏览器回放摘要
+PASS screenshot 01-home
+PASS screenshot 02-goods
+PASS screenshot 03-book
+PASS screenshot 04-cart
+PASS screenshot 05-checkout
+PASS screenshot 06-orders
+PASS screenshot 08-dashboard
+PASS screenshot 07-admin
+PASS screenshot 09-editor
+PASS screenshot 10-operator
+PASS order UI journey, protected routes, role-specific buttons, 404, 360 px
